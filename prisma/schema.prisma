@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  restaurant
+  salon
+  clinic
+  retail
+  services
+  other
+}
+
+model Business {
+  id                      String   @id @default(cuid())
+  slug                    String   @unique
+  name                    String
+  category                Category
+  type                    String
+  phone                   String
+  email                   String?
+  website_url             String?
+  address_line            String
+  city                    String
+  street                  String
+  postal_code             String
+  country                 String   @default("India")
+  geo_lat                 Float?
+  geo_lng                 Float?
+  google_place_id         String?
+  location_id             String?
+  logo_url                String?
+  cover_image_url         String?
+  gallery_urls            String[]
+  working_hours           Json     @default("{}")
+  reservation_link        String?
+  appointment_link        String?
+  product_booking_link    String?
+  payment_options         Json     @default("{}")
+  seo_title               String?
+  seo_description         String?
+  seo_keywords            String[]
+  google_site_verification String?
+  social                  Json     @default("{}")
+  theme                   Json     @default("{}")
+  published               Boolean  @default(false)
+  products                Product[]
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  businessId   String
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  price        Decimal?
+  currency     String   @default("INR")
+  image_url    String?
+  active       Boolean  @default(true)
+  tags         String[]
+  payment_link String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  password       String
+  name           String?
+  role           String    @default("admin")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
